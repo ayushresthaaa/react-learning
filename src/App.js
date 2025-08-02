@@ -4,10 +4,14 @@ import { useState } from "react";
 function App() {
   let [tasks, setTask] = useState([]);
   let [newtask, setNewTask] = useState("");
+  const [completed, setCompleted] = useState([]);
 
+  // let [color] = useState()
   const handleTasks = () => {
-    setTask([...tasks, newtask]);
-    // setNewTask("");
+    if (newtask.trim() !== "") {
+      setTask([...tasks, newtask]);
+      setNewTask("");
+    }
   };
 
   const handleChange = (event) => {
@@ -16,13 +20,34 @@ function App() {
 
   const handleDelete = (indextodelete) => {
     setTask(tasks.filter((_, index) => index !== indextodelete));
+    setCompleted(
+      completed
+        .filter((index) => index !== indextodelete)
+        .map((index) => (index > indextodelete ? index - 1 : index))
+    );
+  };
+  const handldeComplete = (newcomplete) => {
+    if (!completed.includes(newcomplete)) {
+      setCompleted([...completed, newcomplete]);
+    }
   };
   return (
-    <div className="App">
-      <div className="addtask">
-        <input type="text" onChange={handleChange}></input>
+    <div className={styles.App}>
+      <div className={styles.addtask}>
+        <input
+          type="text"
+          value={newtask}
+          onChange={handleChange}
+          placeholder="Enter a task"
+        />
         <button onClick={handleTasks}>Add task</button>
-        <Tasks tasks={tasks} onDelete={handleDelete} />
+        <Tasks
+          tasks={tasks}
+          onDelete={handleDelete}
+          completeList={completed}
+          onComplete={handldeComplete}
+          color="black"
+        />
       </div>
     </div>
   );
@@ -33,9 +58,16 @@ const Tasks = (props) => {
     <div>
       {props.tasks.map((task, index) => {
         return (
-          <div>
-            <h1>{task}</h1>
+          <div key={index}>
+            <h1
+              style={{
+                color: props.completeList.includes(index) ? "green" : "black",
+              }}
+            >
+              {task}
+            </h1>
             <button onClick={() => props.onDelete(index)}>X</button>
+            <button onClick={() => props.onComplete(index)}>Complete</button>
           </div>
         );
       })}
@@ -44,3 +76,4 @@ const Tasks = (props) => {
 };
 
 export default App;
+s
