@@ -1,46 +1,37 @@
-import styles from "./App.module.css";
-import { useState } from "react";
-
+import "./App.module.css";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Home } from "./pages/home";
+import { Profile } from "./pages/profile";
+import { Contact } from "./pages/contact";
+import { Navbar } from "./navbar";
+import { useState, createContext } from "react";
+import { Query, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+export const AppContext = createContext();
 function App() {
-  let [tasks, setTask] = useState([]);
-  let [newtask, setNewTask] = useState("");
-
-  const handleTasks = () => {
-    setTask([...tasks, newtask]);
-    // setNewTask("");
-  };
-
-  const handleChange = (event) => {
-    setNewTask(event.target.value);
-  };
-
-  const handleDelete = (indextodelete) => {
-    setTask(tasks.filter((_, index) => index !== indextodelete));
-  };
+  const [username, setUsername] = useState("aayush");
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: {
+        refetchOnWindowFocus: false,
+      },
+    },
+  });
   return (
     <div className="App">
-      <div className="addtask">
-        <input type="text" onChange={handleChange}></input>
-        <button onClick={handleTasks}>Add task</button>
-        <Tasks tasks={tasks} onDelete={handleDelete} />
-      </div>
+      <QueryClientProvider client={client}>
+        <AppContext.Provider value={{ username, setUsername }}>
+          <Router>
+            <Navbar />
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<h1>Page not found</h1>} />
+            </Routes>
+          </Router>
+        </AppContext.Provider>
+      </QueryClientProvider>
     </div>
   );
 }
-
-const Tasks = (props) => {
-  return (
-    <div>
-      {props.tasks.map((task, index) => {
-        return (
-          <div>
-            <h1>{task}</h1>
-            <button onClick={() => props.onDelete(index)}>X</button>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
-
 export default App;
