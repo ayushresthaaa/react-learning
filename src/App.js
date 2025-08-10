@@ -1,11 +1,14 @@
-import "./App.module.css";
-import { Form } from "./components/form";
-// import {useForm} from "react-hook-form"
-function App() {
+import { Cat } from "./cat";
+import {
+  useQuery,
+  QueryClientProvider,
+  QueryClient,
+} from "@tanstack/react-query";
+export default function App() {
+  const queryClient = new QueryClient();
   return (
-    <div className="App">
-      <Form />
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <Cat />
+    </QueryClientProvider>
   );
 }
-export default App;
